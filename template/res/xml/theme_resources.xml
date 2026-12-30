@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Theme version="1">
+    <Label value="DotLine Icon Pack" />
+    <Wallpaper image="iconback" />
+    <LockScreenWallpaper image="iconback" />
+    <ThemePreview image="iconback" />
+    <ThemePreviewWork image="iconback" />
+    <ThemePreviewMenu image="iconback" />
+    <DockMenuAppIcon selector="iconback" />
+</Theme>
