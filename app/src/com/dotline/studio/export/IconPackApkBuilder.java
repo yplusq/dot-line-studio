@@ -96,18 +96,30 @@ public class IconPackApkBuilder {
         replacements.put("res/xml/drawable.xml",
                 AxmlWriter.buildDrawableXml(cfg.packName, drawableNames));
 
+        // Also include plain-text XML copies in assets/ (read by some Theme Park / launcher versions)
+        byte[] plainAppFilter = buildPlainAppFilter(appFilterItems, scaleFactor);
+        byte[] plainDrawable = buildPlainDrawableXml(cfg.packName, drawableNames);
+
         if (listener != null) {
             listener.onProgress(count + 2, count + 3, "Packaging aligned APK...");
         }
 
         AlignedZipWriter zw = new AlignedZipWriter();
+        boolean sawAssetsAppFilter = false;
+        boolean sawAssetsDrawable = false;
         try (InputStream assetIn = ctx.getAssets().open("iconpack_template.apk");
              ZipInputStream zis = new ZipInputStream(assetIn)) {
             ZipEntry e;
             while ((e = zis.getNextEntry()) != null) {
                 String name = e.getName();
                 byte[] data;
-                if (replacements.containsKey(name)) {
+                if (name.equals("assets/appfilter.xml")) {
+                    data = plainAppFilter;
+                    sawAssetsAppFilter = true;
+                } else if (name.equals("assets/drawable.xml")) {
+                    data = plainDrawable;
+                    sawAssetsDrawable = true;
+                } else if (replacements.containsKey(name)) {
                     data = replacements.get(name);
                 } else {
                     data = readAll(zis);
@@ -118,6 +130,12 @@ public class IconPackApkBuilder {
                 zw.addEntry(name, data, store, 4);
                 zis.closeEntry();
             }
+        }
+        if (!sawAssetsAppFilter) {
+            zw.addEntry("assets/appfilter.xml", plainAppFilter, false, 4);
+        }
+        if (!sawAssetsDrawable) {
+            zw.addEntry("assets/drawable.xml", plainDrawable, false, 4);
         }
 
         if (listener != null) {
@@ -160,6 +178,38 @@ public class IconPackApkBuilder {
         ByteArrayOutputStream bos = new ByteArrayOutputStream(8192);
         bmp.compress(Bitmap.CompressFormat.PNG, 100, bos);
         return bos.toByteArray();
+    }
+
+    private static byte[] buildPlainAppFilter(List<String[]> items, float scaleFactor) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n");
+        sb.append("    <iconback img1=\"iconback\" />\n");
+        sb.append("    <iconmask img1=\"iconmask\" />\n");
+        sb.append("    <iconupon img1=\"iconupon\" />\n");
+        sb.append(String.format(Locale.US, "    <scale factor=\"%.2f\" />\n", scaleFactor));
+        for (String[] pair : items) {
+            sb.append("    <item component=\"").append(escapeXml(pair[0]))
+              .append("\" drawable=\"").append(escapeXml(pair[1])).append("\" />\n");
+        }
+        sb.append("</resources>\n");
+        return sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private static byte[] buildPlainDrawableXml(String categoryTitle, List<String> names) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n");
+        sb.append("    <version>1</version>\n");
+        sb.append("    <category title=\"").append(escapeXml(categoryTitle != null ? categoryTitle : "DotLine Generated")).append("\" />\n");
+        for (String n : names) {
+            sb.append("    <item drawable=\"").append(escapeXml(n)).append("\" />\n");
+        }
+        sb.append("</resources>\n");
+        return sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private static String escapeXml(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;")
+                .replace(">", "&gt;").replace("\"", "&quot;");
     }
 
     private static byte[] readAll(InputStream is) throws Exception {

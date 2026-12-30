@@ -31,14 +31,16 @@ import java.util.Set;
  */
 public class SourceLoader {
     private static final String[] ICON_PACK_ACTIONS = new String[]{
-            "org.adw.ActivityStarter.THEMES",
-            "org.adw.ActivityStarter.ICON_PACK",
+            "org.adw.launcher.THEMES",
+            "org.adw.launcher.icons.ACTION_PICK_ICON",
             "com.novalauncher.THEME",
+            "com.teslacoilsw.launcher.THEME",
             "com.anddoes.launcher.THEME",
+            "com.anddoes.launcher.SET_THEME",
             "com.gau.go.launcherex.theme",
             "ginlemon.smartlauncher.THEMES",
             "com.fede.launcher.THEME_ICONPACK",
-            "com.teslacoilsw.launcher.THEME"
+            "org.adw.ActivityStarter.THEMES"
     };
 
     public static List<IconPackInfo> discoverIconPacks(Context ctx) {
@@ -51,6 +53,24 @@ public class SourceLoader {
 
         for (String action : ICON_PACK_ACTIONS) {
             Intent intent = new Intent(action);
+            List<ResolveInfo> infos = pm.queryIntentActivities(intent, 0);
+            if (infos == null) continue;
+            for (ResolveInfo ri : infos) {
+                String pkg = ri.activityInfo.packageName;
+                if (seen.add(pkg)) {
+                    CharSequence label = ri.loadLabel(pm);
+                    String name = label != null ? label.toString() : pkg;
+                    list.add(new IconPackInfo("Pack: " + name, pkg));
+                }
+            }
+        }
+        String[] categories = new String[]{
+                "com.anddoes.launcher.THEME",
+                "com.fede.launcher.THEME_ICONPACK",
+                "com.teslacoilsw.launcher.THEME"
+        };
+        for (String cat : categories) {
+            Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(cat);
             List<ResolveInfo> infos = pm.queryIntentActivities(intent, 0);
             if (infos == null) continue;
             for (ResolveInfo ri : infos) {

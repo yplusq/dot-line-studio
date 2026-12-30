@@ -18,7 +18,7 @@ An offline, lightweight Android app (`273 KB`) that samples your **installed app
 
 ## Download & Install
 
-Download the latest signed APK directly: **[DotLineStudio.apk (v1.0.0, 273 KB)](https://github.com/yplusq/dot-line-studio/raw/v1.0.0/releases/DotLineStudio.apk)**
+Download the latest signed APK directly: **[DotLineStudio.apk (v1.0.1, 273 KB)](https://github.com/yplusq/dot-line-studio/raw/v1.0.1/releases/DotLineStudio.apk)**
 
 1. Download `DotLineStudio.apk` on your Android phone (Android 8.0+).
 2. Allow **Install unknown apps** when prompted.
